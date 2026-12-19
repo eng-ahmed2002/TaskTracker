@@ -1,0 +1,57 @@
+.page { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+.header { display: flex; justify-content: space-between; align-items: flex-start; }
+.header h1 { margin: 0; }
+.desc { opacity: 0.7; margin: 4px 0 0; }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.column {
+  background: #eef0f4;
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 200px;
+}
+.column h3 { margin: 4px 4px 12px; display: flex; align-items: center; gap: 8px; }
+.count {
+  background: #cfd4dc; border-radius: 10px; padding: 0 8px;
+  font-size: 13px; font-weight: 500;
+}
+
+.cards { display: flex; flex-direction: column; gap: 10px; }
+.task-title { font-weight: 500; }
+.task-desc { margin: 6px 0 0; font-size: 13px; opacity: 0.75; }
+
+.meta { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 13px; }
+.meta span { display: flex; align-items: center; gap: 2px; }
+.meta mat-icon, .assignee mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.assignee { display: flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 13px; }
+
+.priority { padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+.priority.low { background: #e3f2e1; color: #2e7d32; }
+.priority.medium { background: #fff3d6; color: #b26a00; }
+.priority.high { background: #fde0e0; color: #c62828; }
+
+.empty { text-align: center; opacity: 0.5; margin: 16px 0; }
+.center { display: flex; flex-direction: column; align-items: center; padding: 64px 0; }
+.error { color: #d32f2f; }
+
+@media (max-width: 800px) {
+  .board { grid-template-columns: 1fr; }
+}
+.cards { min-height: 60px; }
+.task { cursor: grab; }
+.cdk-drag-preview {
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  border-radius: 8px;
+}
+.cdk-drag-placeholder { opacity: 0.3; }
+.cdk-drag-animating { transition: transform 250ms cubic-bezier(0, 0, 0.2, 1); }
+.cdk-drop-list-dragging .task:not(.cdk-drag-placeholder) {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+.actions { display: flex; gap: 8px; }

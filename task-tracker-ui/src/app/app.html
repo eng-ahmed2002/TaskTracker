@@ -1,1 +1,10 @@
+@if (auth.isLoggedIn()) {
+  <mat-toolbar color="primary">
+    <span>TaskTracker</span>
+    <span class="spacer"></span>
+    <span class="user">{{ auth.user()?.fullName }}</span>
+    <button mat-button (click)="auth.logout()">Logout</button>
+  </mat-toolbar>
+}
+
 <router-outlet />

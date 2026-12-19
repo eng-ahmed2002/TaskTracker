@@ -1,0 +1,71 @@
+<div class="page">
+  <a mat-button routerLink="/projects"><mat-icon>arrow_back</mat-icon> Projects</a>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (error()) {
+    <div class="center">
+      <p class="error">{{ error() }}</p>
+      <button mat-button (click)="load()">Retry</button>
+    </div>
+  } @else {
+   <div class="header">
+  <div>
+    <h1>{{ project()?.name }}</h1>
+    <p class="desc">{{ project()?.description }}</p>
+  </div>
+  <div class="actions">
+    <button mat-stroked-button (click)="openMembers()">
+      <mat-icon>group</mat-icon> Members
+    </button>
+    <button mat-flat-button (click)="openTaskForm()">
+      <mat-icon>add</mat-icon> New Task
+    </button>
+  </div>
+</div>
+
+    <div class="board" cdkDropListGroup>
+  @for (col of columns; track col.status) {
+    <div class="column">
+      <h3>{{ col.title }} <span class="count">{{ lists[col.status].length }}</span></h3>
+
+      <div
+        class="cards"
+        cdkDropList
+        [cdkDropListData]="lists[col.status]"
+        (cdkDropListDropped)="drop($event, col.status)">
+
+        @for (t of lists[col.status]; track t.id) {
+          <mat-card class="task" cdkDrag>
+            <mat-card-content>
+              <div class="task-title">{{ t.title }}</div>
+              @if (t.description) {
+                <p class="task-desc">{{ t.description }}</p>
+              }
+              <div class="meta">
+                <span class="priority {{ t.priority.toLowerCase() }}">{{ t.priority }}</span>
+                @if (t.dueDate) {
+                  <span><mat-icon>event</mat-icon> {{ t.dueDate | date: 'MMM d' }}</span>
+                }
+                @if (t.commentsCount) {
+                  <span><mat-icon>chat_bubble_outline</mat-icon> {{ t.commentsCount }}</span>
+                }
+              </div>
+              @if (t.assignedToName) {
+                <div class="assignee"><mat-icon>person</mat-icon> {{ t.assignedToName }}</div>
+              }
+            </mat-card-content>
+            <mat-card-actions align="end">
+              <button mat-icon-button (click)="openTaskForm(t)" aria-label="Edit"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button (click)="deleteTask(t)" aria-label="Delete"><mat-icon>delete</mat-icon></button>
+            </mat-card-actions>
+          </mat-card>
+        } @empty {
+          <p class="empty">No tasks</p>
+        }
+      </div>
+    </div>
+  }
+</div>
+  }
+</div>

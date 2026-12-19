@@ -1,2 +1,56 @@
-<p>Welcome! Projects will be here.</p>
-<button (click)="auth.logout()">Logout</button>
+<div class="page">
+  <div class="header">
+    <h1>My Projects</h1>
+    <button mat-flat-button (click)="openForm()">
+      <mat-icon>add</mat-icon> New Project
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="center"><mat-spinner diameter="40"></mat-spinner></div>
+  } @else if (error()) {
+    <div class="center">
+      <p class="error">{{ error() }}</p>
+      <button mat-button (click)="load()">Retry</button>
+    </div>
+  } @else if (projects().length === 0) {
+    <div class="center empty">
+      <mat-icon>folder_open</mat-icon>
+      <p>No projects yet. Create your first one!</p>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (p of projects(); track p.id) {
+        <mat-card>
+  <mat-card-header>
+  <mat-card-title>
+    <a [routerLink]="['/projects', p.id]" class="title-link">{{ p.name }}</a>
+  </mat-card-title>
+  <mat-card-subtitle>
+    by {{ p.ownerName }} · {{ p.createdAt | date: 'mediumDate' }}
+  </mat-card-subtitle>
+</mat-card-header>
+
+          <mat-card-content>
+            <p class="desc">{{ p.description || 'No description' }}</p>
+            <div class="stats">
+              <span><mat-icon>group</mat-icon> {{ p.membersCount }}</span>
+              <span><mat-icon>task_alt</mat-icon> {{ p.tasksCount }}</span>
+            </div>
+          </mat-card-content>
+
+          @if (isOwner(p)) {
+            <mat-card-actions align="end">
+              <button mat-icon-button (click)="openForm(p)" aria-label="Edit">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button (click)="remove(p)" aria-label="Delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </mat-card-actions>
+          }
+        </mat-card>
+      }
+    </div>
+  }
+</div>

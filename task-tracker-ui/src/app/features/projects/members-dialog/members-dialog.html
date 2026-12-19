@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>Members</h2>
+
+<mat-dialog-content>
+  <mat-list>
+    @for (m of members(); track m.userId) {
+      <mat-list-item>
+        <span matListItemTitle>{{ m.fullName }} @if (m.isOwner) { <small>(owner)</small> }</span>
+        <span matListItemLine>{{ m.email }}</span>
+        @if (data.isOwner && !m.isOwner) {
+          <button matListItemMeta mat-icon-button (click)="remove(m)" aria-label="Remove">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-list-item>
+    }
+  </mat-list>
+
+  @if (data.isOwner) {
+    <form [formGroup]="form" (ngSubmit)="add()" class="add">
+      <mat-form-field appearance="outline" class="grow">
+        <mat-label>Add by email</mat-label>
+        <input matInput type="email" formControlName="email" />
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="form.invalid">Add</button>
+    </form>
+  }
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>
