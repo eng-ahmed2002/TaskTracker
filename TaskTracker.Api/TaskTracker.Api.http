@@ -1,0 +1,62 @@
+@host = https://localhost:7194
+
+### Login
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "ahmed@test.com",
+  "password": "123456aA"
+}
+
+### Get All Projects
+GET {{host}}/api/projects
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Create Project
+POST {{host}}/api/projects
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
+
+{
+  "name": "My First Project",
+  "description": "Testing"
+}
+### Create Task
+POST {{host}}/api/projects/1/tasks
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
+
+{
+  "title": "Design the database",
+  "description": "ERD first",
+  "priority": "High"
+}
+
+### Get Tasks (pagination + search + filter)
+GET {{host}}/api/projects/1/tasks?page=1&pageSize=5&search=design&status=ToDo&sortBy=priority&descending=true
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Change Status
+PATCH {{host}}/api/projects/1/tasks/1/status
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
+
+{
+  "status": "InProgress"
+}
+
+### Delete Task
+DELETE {{host}}/api/projects/1/tasks/1
+Authorization: Bearer {{login.response.body.$.token}}
+### Add Member
+POST {{host}}/api/projects/1/members
+Content-Type: application/json
+Authorization: Bearer {{login.response.body.$.token}}
+
+{ "email": "sara@test.com" }
+
+### Get Members
+GET {{host}}/api/projects/1/members
+Authorization: Bearer {{login.response.body.$.token}}
