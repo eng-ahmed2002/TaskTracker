@@ -3,6 +3,9 @@
     <span>TaskTracker</span>
     <span class="spacer"></span>
     <span class="user">{{ auth.user()?.fullName }}</span>
+    <button mat-icon-button (click)="theme.toggle()" aria-label="Toggle theme">
+      <mat-icon>{{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
     <button mat-button (click)="auth.logout()">Logout</button>
   </mat-toolbar>
 }

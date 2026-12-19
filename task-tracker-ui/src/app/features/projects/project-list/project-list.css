@@ -10,3 +10,5 @@
 .error { color: #d32f2f; }
 .title-link { color: inherit; text-decoration: none; }
 .title-link:hover { text-decoration: underline; }
+mat-card { transition: transform .15s, box-shadow .15s; }
+mat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.15); }

@@ -1,0 +1,8 @@
+.comment { padding: 8px 0; border-bottom: 1px solid var(--mat-sys-outline-variant); }
+.top { display: flex; align-items: center; gap: 8px; }
+.top small { opacity: 0.6; flex: 1; }
+.comment p { margin: 4px 0 0; white-space: pre-wrap; }
+.empty { text-align: center; opacity: 0.5; }
+.add { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; }
+.grow { flex: 1; }
+.error { color: #d32f2f; }

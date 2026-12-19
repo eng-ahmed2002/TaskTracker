@@ -1,3 +1,11 @@
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TaskPriority } from '../../../Core/models/task.model';
+import { CommentsDialog } from '../comments-dialog/comments-dialog';
 import { CdkDragDrop, DragDropModule, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -26,7 +34,7 @@ interface Column {
   selector: 'app-project-detail',
   imports: [
     RouterLink, DatePipe,DragDropModule, MatButtonModule, MatIconModule, MatCardModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule ,ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule
   ],
   templateUrl: './project-detail.html',
 styleUrl: './project-detail.css'
@@ -61,14 +69,14 @@ get isOwner(): boolean {
   private snack = inject(MatSnackBar);
 
 // كل عمود Array لوحده (الـ CDK بيعدّل عليهم مباشرة)
-lists: Record<TaskStatus, TaskItem[]> = { ToDo: [], InProgress: [], Done: [] };
+lists = signal<Record<TaskStatus, TaskItem[]>>({ ToDo: [], InProgress: [], Done: [] });
 
 private splitIntoColumns(items: TaskItem[]): void {
-  this.lists = {
+  this.lists.set({
     ToDo: items.filter(t => t.status === 'ToDo'),
     InProgress: items.filter(t => t.status === 'InProgress'),
     Done: items.filter(t => t.status === 'Done')
-  };
+  });
 }
 
 drop(event: CdkDragDrop<TaskItem[]>, targetStatus: TaskStatus): void {
@@ -128,21 +136,26 @@ drop(event: CdkDragDrop<TaskItem[]>, targetStatus: TaskStatus): void {
   }
 
   private loadTasks(): void {
-    // pageSize=50 هو الحد الأقصى في الـ API. هنعمل Pagination حقيقي بعدين
-    this.taskService.getAll(this.projectId, { pageSize: 50, sortBy: 'createdAt', descending: false })
-      .subscribe({
-        next: result => {
-          this.splitIntoColumns(result.items);
-          this.loading.set(false);
-        },
-        error: () => {
-          this.error.set('Failed to load tasks');
-          this.loading.set(false);
-        }
-      });
-  }
-  private allTasks(): TaskItem[] {
-  return [...this.lists.ToDo, ...this.lists.InProgress, ...this.lists.Done];
+  this.taskService.getAll(this.projectId, {
+    pageSize: 50,
+    sortBy: 'createdAt',
+    descending: false,
+    search: this.search.value,
+    priority: this.priority.value || undefined
+  }).subscribe({
+    next: result => {
+      this.splitIntoColumns(result.items);
+      this.loading.set(false);
+    },
+    error: () => {
+      this.error.set('Failed to load tasks');
+      this.loading.set(false);
+    }
+  });
+}
+ private allTasks(): TaskItem[] {
+  const l = this.lists();
+  return [...l.ToDo, ...l.InProgress, ...l.Done];
 }
 
 openTaskForm(task: TaskItem | null = null): void {
@@ -177,15 +190,39 @@ deleteTask(task: TaskItem): void {
     });
 }
 
-openMembers(): void {
-  this.dialog
-    .open(MembersDialog, {
-      width: '480px',
-      data: { projectId: this.projectId, isOwner: this.isOwner }
-    })
-    .afterClosed()
-    .subscribe(() => {
-      this.projectService.getMembers(this.projectId).subscribe(m => (this.members = m));
-    });
-}
+  openMembers(): void {
+    this.dialog
+      .open(MembersDialog, {
+        width: '480px',
+        data: { projectId: this.projectId, isOwner: this.isOwner }
+      })
+      .afterClosed()
+      .subscribe(() => {
+        this.projectService.getMembers(this.projectId).subscribe(m => (this.members = m));
+      });
+  }
+  openComments(task: TaskItem): void {
+    this.dialog
+      .open(CommentsDialog, {
+        width: '520px',
+        data: { projectId: this.projectId, taskId: task.id, taskTitle: task.title }
+      })
+      .afterClosed()
+      .subscribe(changed => {
+        if (changed) this.loadTasks();
+      });
+  }
+  search = new FormControl('', { nonNullable: true });
+priority = new FormControl<TaskPriority | ''>('', { nonNullable: true });
+
+constructor() {
+  // نستنى المستخدم يخلّص كتابة 400ms قبل ما نبعت Request
+  this.search.valueChanges
+    .pipe(debounceTime(400), distinctUntilChanged(), takeUntilDestroyed())
+    .subscribe(() => this.loadTasks());
+
+  this.priority.valueChanges
+    .pipe(takeUntilDestroyed())
+    .subscribe(() => this.loadTasks());
+  }
 }

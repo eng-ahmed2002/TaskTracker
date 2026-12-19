@@ -1,0 +1,36 @@
+<h2 mat-dialog-title>{{ data.taskTitle }}</h2>
+
+<mat-dialog-content>
+  @for (c of comments(); track c.id) {
+    <div class="comment">
+      <div class="top">
+        <strong>{{ c.authorName }}</strong>
+        <small>{{ c.createdAt | date: 'MMM d, h:mm a' }}</small>
+        @if (isMine(c)) {
+          <button mat-icon-button (click)="remove(c)" aria-label="Delete comment">
+            <mat-icon>delete</mat-icon>
+          </button>
+        }
+      </div>
+      <p>{{ c.content }}</p>
+    </div>
+  } @empty {
+    <p class="empty">No comments yet</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="add()" class="add">
+    <mat-form-field appearance="outline" class="grow">
+      <mat-label>Write a comment</mat-label>
+      <textarea matInput rows="2" formControlName="content"></textarea>
+    </mat-form-field>
+    <button mat-flat-button type="submit" [disabled]="form.invalid">Send</button>
+  </form>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button [mat-dialog-close]="changed">Close</button>
+</mat-dialog-actions>

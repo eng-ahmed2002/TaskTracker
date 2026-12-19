@@ -3,8 +3,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  background: linear-gradient(135deg, var(--mat-sys-primary-container), var(--mat-sys-surface));
 }
-
 .auth-card {
   width: 100%;
   max-width: 420px;
